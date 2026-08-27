@@ -141,8 +141,20 @@ h1, h2, h3, h4 {
     border-left-color: #c62828;
 }
 
-.quiz-next {
+.quiz-action {
     margin-top: 4px;
+    padding: 10px 18px;
+    border: 2px solid #C25100;
+    background: #C25100;
+    color: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.quiz-action:hover {
+    background: #a34400;
+    border-color: #a34400;
 }
 
 .quiz-result {
