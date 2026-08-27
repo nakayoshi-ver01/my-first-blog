@@ -1,0 +1,136 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<div class="content container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="quiz">
+                <h2>Clojure クイズ</h2>
+                <p class="quiz-intro">全 {{ total }} 問。選択肢を選んで Clojure の基礎をチェックしよう。</p>
+
+                <div id="quiz-progress" class="quiz-progress" aria-live="polite"></div>
+
+                <div id="quiz-card" class="quiz-card">
+                    <h3 id="quiz-question"></h3>
+                    <div id="quiz-choices" class="quiz-choices"></div>
+                    <div id="quiz-feedback" class="quiz-feedback" hidden></div>
+                    <button type="button" id="quiz-next" class="quiz-action" hidden>次の問題へ</button>
+                </div>
+
+                <div id="quiz-result" class="quiz-result" hidden>
+                    <h3>結果発表</h3>
+                    <p id="quiz-score" class="quiz-score"></p>
+                    <p id="quiz-message"></p>
+                    <button type="button" id="quiz-restart" class="quiz-action">もう一度挑戦</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var questions = {{ questions_json|safe }};
+    var index = 0;
+    var score = 0;
+    var answered = false;
+
+    var progressEl = document.getElementById('quiz-progress');
+    var cardEl = document.getElementById('quiz-card');
+    var questionEl = document.getElementById('quiz-question');
+    var choicesEl = document.getElementById('quiz-choices');
+    var feedbackEl = document.getElementById('quiz-feedback');
+    var nextBtn = document.getElementById('quiz-next');
+    var resultEl = document.getElementById('quiz-result');
+    var scoreEl = document.getElementById('quiz-score');
+    var messageEl = document.getElementById('quiz-message');
+    var restartBtn = document.getElementById('quiz-restart');
+
+    function renderQuestion() {
+        answered = false;
+        var q = questions[index];
+        progressEl.textContent = '問題 ' + (index + 1) + ' / ' + questions.length;
+        questionEl.textContent = q.question;
+        choicesEl.innerHTML = '';
+        feedbackEl.hidden = true;
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'quiz-feedback';
+        nextBtn.hidden = true;
+        nextBtn.textContent = index === questions.length - 1 ? '結果を見る' : '次の問題へ';
+        cardEl.hidden = false;
+        resultEl.hidden = true;
+
+        q.choices.forEach(function (choice, i) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-choice';
+            btn.textContent = choice;
+            btn.addEventListener('click', function () {
+                selectAnswer(i, btn);
+            });
+            choicesEl.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(choiceIndex, btn) {
+        if (answered) {
+            return;
+        }
+        answered = true;
+        var q = questions[index];
+        var buttons = choicesEl.querySelectorAll('.quiz-choice');
+        buttons.forEach(function (b) {
+            b.disabled = true;
+        });
+
+        if (choiceIndex === q.answer) {
+            score += 1;
+            btn.classList.add('correct');
+            feedbackEl.className = 'quiz-feedback correct';
+            feedbackEl.textContent = '正解！ ' + q.explanation;
+        } else {
+            btn.classList.add('wrong');
+            buttons[q.answer].classList.add('correct');
+            feedbackEl.className = 'quiz-feedback wrong';
+            feedbackEl.textContent = '不正解。 ' + q.explanation;
+        }
+        feedbackEl.hidden = false;
+        nextBtn.hidden = false;
+    }
+
+    function showResult() {
+        cardEl.hidden = true;
+        resultEl.hidden = false;
+        progressEl.textContent = '完了';
+        scoreEl.textContent = score + ' / ' + questions.length + ' 問正解';
+        var ratio = score / questions.length;
+        if (ratio === 1) {
+            messageEl.textContent = '完璧！ Clojure マスターだね。';
+        } else if (ratio >= 0.7) {
+            messageEl.textContent = 'よくできました。もう少しで完璧です。';
+        } else if (ratio >= 0.4) {
+            messageEl.textContent = 'まずまず。復習して再チャレンジしよう。';
+        } else {
+            messageEl.textContent = '基礎から振り返ると伸びやすいよ。もう一度やってみよう。';
+        }
+    }
+
+    nextBtn.addEventListener('click', function () {
+        if (index >= questions.length - 1) {
+            showResult();
+            return;
+        }
+        index += 1;
+        renderQuestion();
+    });
+
+    restartBtn.addEventListener('click', function () {
+        index = 0;
+        score = 0;
+        renderQuestion();
+    });
+
+    renderQuestion();
+})();
+</script>
+{% endblock %}
