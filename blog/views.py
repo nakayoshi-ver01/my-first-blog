@@ -6,12 +6,35 @@ from .forms import PostForm
 from .forms import CommentForm
 from django.shortcuts import redirect
 from django.contrib.auth.decorators import login_required
+from .quiz import CLOJURE_QUIZ
+import json
 
 # Create your views here.
 
 def post_list(request):
     posts=Post.objects.filter(published_date__lte=timezone.now()).order_by('published_date')
     return render(request, 'blog/post_list.html', {'posts': posts})
+
+
+def clojure_quiz(request):
+    questions = [
+        {
+            "id": q["id"],
+            "question": q["question"],
+            "choices": q["choices"],
+            "answer": q["answer"],
+            "explanation": q["explanation"],
+        }
+        for q in CLOJURE_QUIZ
+    ]
+    return render(
+        request,
+        "blog/game.html",
+        {
+            "questions_json": json.dumps(questions, ensure_ascii=False),
+            "total": len(questions),
+        },
+    )
 
   
 def post_detail(request, pk):
